@@ -1,8 +1,10 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
+import { dropdown, reveal } from "@/components/motion";
 import { useState, useMemo, useEffect, useRef } from "react";
-import { motion, type Variants } from "framer-motion";
-import { Search, Filter } from "lucide-react";
+import layout from "@/styles/portfolio.module.css";
+import { Search, ChevronDown, Check } from "lucide-react";
 import ProjectCard from "@/components/projects/ProjectCard/ProjectCard";
 import Loader from "@/components/ui/Loader/Loader";
 import {
@@ -69,184 +71,77 @@ export default function ProjectsPage() {
     [allTags, tagSearch]
   );
 
-  const headerVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 15,
-      },
-    },
-  } satisfies Variants;
-
-  const filterVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 15,
-        delay: 0.2,
-      },
-    },
-  } satisfies Variants;
-
   return (
     <div className={styles.projects}>
-      <div className={styles.container}>
-        <motion.div
-          className={styles.header}
-          variants={headerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className={styles.subtitle}>Portfolio</div>
-          <h1 className={styles.title}>All Projects</h1>
-          <p className={styles.description}>
-            A full archive of films and photography projects, organized by
-            story type, visual mood, and production direction.
-          </p>
-        </motion.div>
-
-        <motion.div
-          className={styles.filters}
-          variants={filterVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className={styles.filterBar}>
-            <div className={styles.searchWrapper}>
-              <Search className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Search by name or description"
-                value={searchQuery}
-                onChange={(e) => dispatch(setSearchQuery(e.target.value))}
-                className={styles.searchInput}
-              />
-            </div>
-
-            <div className={styles.tagFilters}>
-              <div className={styles.selectTriggerRow}>
-                <div className={styles.filterLabel}>
-                  <Filter />
-                  <span>Filter by tag</span>
-                </div>
-                <div className={styles.selectWrapper} ref={tagRef}>
-                  <button
-                    type="button"
-                    className={styles.selectTrigger}
-                    onClick={() => setIsTagOpen((prev) => !prev)}
-                    aria-haspopup="listbox"
-                    aria-expanded={isTagOpen}
-                  >
-                    <span>{selectedTag}</span>
-                    <span className={styles.selectChevron}>▾</span>
-                  </button>
-                  {isTagOpen && (
-                    <div className={styles.tagList} role="listbox">
-                      <div className={styles.tagSearch}>
-                        <input
-                          type="text"
-                          placeholder="Search tags..."
-                          value={tagSearch}
-                          onChange={(e) => setTagSearch(e.target.value)}
-                        />
-                      </div>
-                      <button
-                        className={`${styles.tagOption} ${
-                          selectedTag === "All" ? styles.activeOption : ""
-                        }`}
-                        onClick={() => {
-                          dispatch(setSelectedTag("All"));
-                          setTagSearch("");
-                          setIsTagOpen(false);
-                        }}
-                      >
-                        All
-                      </button>
-                      {filteredTags.map((tag) => (
-                        <button
-                          key={tag}
-                          className={`${styles.tagOption} ${
-                            selectedTag === tag ? styles.activeOption : ""
-                          }`}
-                          onClick={() => {
-                            dispatch(setSelectedTag(tag));
-                            setTagSearch("");
-                            setIsTagOpen(false);
-                          }}
-                        >
-                          {tag}
-                        </button>
-                      ))}
-                      {filteredTags.length === 0 && (
-                        <div className={styles.emptyTags}>No tags found</div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {!loading && (
-            <div className={styles.count}>
-              {filteredProjects.length} project
-              {filteredProjects.length === 1 ? "" : "s"} found
-            </div>
-          )}
-        </motion.div>
-
-        {loading ? (
-          <motion.div
-            className={styles.loading}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+      <div className={layout.container}>
+        <motion.header {...reveal} className={styles.header}>
+          <h1 className={layout.title}>All projects</h1>
+          <span aria-live="polite">
+            {!loading && `${filteredProjects.length} project${filteredProjects.length === 1 ? "" : "s"}`}
+          </span>
+        </motion.header>
+        <div className={styles.filters}>
+          <label className={styles.search}>
+            <Search size={20} />
+            <input
+              type="search"
+              aria-label="Search projects"
+              placeholder="Search projects"
+              value={searchQuery}
+              onChange={e => dispatch(setSearchQuery(e.target.value))}
+            />
+          </label>
+          <div className={styles.select} ref={tagRef}
+            onKeyDown={e => {
+              if (e.key === "Escape") {
+                setIsTagOpen(false);
+                setTagSearch("");
+                tagRef.current?.querySelector("button")?.focus();
+              }
+            }}
           >
-            <Loader />
-          </motion.div>
-        ) : filteredProjects.length > 0 ? (
-          <motion.div
-            className={styles.grid}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.3 }}
-          >
-            {filteredProjects.map((project, index) => (
-              <ProjectCard key={project.slug} project={project} index={index} />
-            ))}
-          </motion.div>
-        ) : allProjects.length === 0 ? (
-          <motion.div
-            className={styles.noResults}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <p>No projects yet.</p>
-          </motion.div>
-        ) : (
-          <motion.div
-            className={styles.noResults}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <p>No projects found matching your criteria.</p>
-            <button
-              onClick={() => {
-                dispatch(resetFilters());
-              }}
-              className={styles.resetButton}
-            >
-              Clear Filters
+            <button className={styles.trigger} onClick={() => setIsTagOpen(!isTagOpen)}
+              aria-expanded={isTagOpen}>
+              <span>{selectedTag === "All" ? "All tags" : selectedTag}</span>
+              <ChevronDown size={18} />
             </button>
+            <AnimatePresence>
+              {isTagOpen && (
+                <motion.div {...dropdown} className={styles.menu}>
+                  <label className={styles.tagSearch}>
+                    <Search size={17} aria-hidden="true" />
+                    <input type="search" autoFocus aria-label="Search tags" placeholder="Search tags"
+                      value={tagSearch} onChange={e => setTagSearch(e.target.value)} />
+                  </label>
+                  <div className={styles.options}>
+                    {["All", ...filteredTags].map(tag => (
+                      <button key={tag} aria-pressed={selectedTag === tag} onClick={() => {
+                        dispatch(setSelectedTag(tag));
+                        setTagSearch("");
+                        setIsTagOpen(false);
+                        tagRef.current?.querySelector("button")?.focus();
+                      }}>
+                        {tag === "All" ? "All tags" : tag}
+                        {selectedTag === tag && <Check size={16} aria-hidden="true" />}
+                      </button>
+                    ))}
+                    {!filteredTags.length && <p>No tags found</p>}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+        {loading ? <Loader /> : filteredProjects.length ? (
+          <div className={layout.grid}>
+            {filteredProjects.map(project => <ProjectCard key={project.slug} project={project} />)}
+          </div>
+        ) : (
+          <motion.div {...reveal} className={styles.empty}>
+            <p>{allProjects.length ? "No projects match your search." : "No projects yet."}</p>
+            {!!allProjects.length && (
+              <button className={layout.button} onClick={() => dispatch(resetFilters())}>Clear filters</button>
+            )}
           </motion.div>
         )}
       </div>

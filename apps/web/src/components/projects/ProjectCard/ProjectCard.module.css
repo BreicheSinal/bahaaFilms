@@ -1,116 +1,53 @@
 .card {
-  position: relative;
-  overflow: hidden;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.imageWrapper {
+.frame {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-tertiary) center / cover;
+  border-radius: .45rem;
   overflow: hidden;
-  border-radius: 1rem;
 }
 
 .image {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-slow);
+  transition: transform .6s cubic-bezier(.2,.7,.3,1);
 }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(12, 9, 6, 0.85), rgba(12, 9, 6, 0.05));
-  opacity: 0;
+.caption, .meta {
   display: flex;
-  align-items: flex-end;
-  padding: var(--spacing-lg);
-  transition: opacity var(--transition-base);
-}
-
-.card:hover .overlay {
-  opacity: 1;
-}
-
-.card:hover .image {
-  transform: scale(1.04);
-}
-
-.viewProject {
-  color: #f7efe5;
-  font-size: 0.88rem;
-  display: inline-flex;
+  justify-content: space-between;
+  gap: 1rem;
   align-items: center;
-  gap: 0.45rem;
 }
 
-.viewProject svg {
-  width: 16px;
-  height: 16px;
+.caption { margin: 1rem 0 .45rem; }
+.caption h3 { margin: 0; font-size: clamp(1.35rem, 2vw, 2rem); letter-spacing: -.04em; }
+.caption svg { flex: none; transition: transform .25s; }
+
+.meta {
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: .71rem;
+  line-height: 1.65;
 }
 
-.content {
-  padding: var(--spacing-lg) var(--spacing-sm) 0;
-}
-
-.tagsRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  min-height: 64px;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-}
-
-.tag {
-  font-size: 0.72rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--border-color);
-  color: var(--text-tertiary);
-}
-
-.logo {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.title {
-  margin: 0;
-  font-size: 1.32rem;
-  line-height: 1.2;
-}
-
-.description {
-  margin-top: var(--spacing-sm);
-  font-size: 0.95rem;
+.meta time { white-space: nowrap; }
+.card p {
+  margin: .65rem 0 0;
+  font-size: .94rem;
   color: var(--text-secondary);
   line-height: 1.6;
   display: -webkit-box;
   -webkit-line-clamp: 2;
-  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.meta {
-  margin-top: var(--spacing-md);
-  padding-top: var(--spacing-md);
-  border-top: 1px solid var(--border-color);
-}
-
-.date {
-  font-size: 0.84rem;
-  color: var(--text-tertiary);
-}
+.card:is(:hover,:focus-visible) .image { transform: scale(1.045); }
+.card:is(:hover,:focus-visible) svg { transform: translate(3px,-3px); }

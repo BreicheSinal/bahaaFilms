@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence } from "framer-motion";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import Hero from '@/components/sections/Hero/Hero';
 import Portfolio from '@/components/sections/Portfolio/Portfolio';
 import Clients from '@/components/sections/Clients/Clients';
@@ -17,7 +17,8 @@ export default function Home() {
 
   useLayoutEffect(() => {
     const hasSeenIntro = window.sessionStorage.getItem(INTRO_SESSION_KEY) === "true";
-    const showIntro = shouldShowIntro(window.location.search, hasSeenIntro);
+    const showIntro = !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      shouldShowIntro(window.location.search, hasSeenIntro);
 
     setIntroVisible(showIntro);
     if (showIntro) {
@@ -34,13 +35,13 @@ export default function Home() {
     };
   }, [isScrollLocked]);
 
-  const beginIntroExit = () => {
+  const beginIntroExit = useCallback(() => {
     setIntroVisible(false);
-  };
+  }, []);
 
   const completeIntroExit = () => {
-    window.sessionStorage.setItem(INTRO_SESSION_KEY, "true");
     setIsScrollLocked(false);
+    window.sessionStorage.setItem(INTRO_SESSION_KEY, "true");
   };
 
   return (
@@ -48,7 +49,7 @@ export default function Home() {
       <AnimatePresence onExitComplete={completeIntroExit}>
         {introVisible === true && <CinematicIntro onExit={beginIntroExit} />}
       </AnimatePresence>
-      <Hero />
+      <Hero introVisible={introVisible === true} />
       <Clients />
       <Portfolio />
       <Contact />

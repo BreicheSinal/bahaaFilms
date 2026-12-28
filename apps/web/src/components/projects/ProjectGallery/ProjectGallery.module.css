@@ -1,179 +1,81 @@
 .gallery {
-  margin-top: var(--spacing-2xl);
-}
-
-.grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-lg);
-}
-
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
 }
 
 .item {
   position: relative;
-  border-radius: var(--radius-xl);
+  align-self: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--surface-hero) 88%, transparent 12%);
-  border: 1px solid var(--border-color);
-  cursor: pointer;
-  transition: transform var(--transition-base);
+  border-radius: .5rem;
+  background: #080808;
 }
 
-.item:hover {
-  transform: translateY(-4px);
-}
-
-.item:hover .overlay {
-  opacity: 1;
-}
-
-.item.large {
-  grid-column: span 1;
-}
-
-@media (min-width: 768px) {
-  .item.large {
-    grid-column: span 2;
-  }
-}
-
-.imageWrapper {
-  position: relative;
+.item:first-child, .item:last-child:nth-child(even) { grid-column: 1 / -1; }
+.item video, .item img, .image {
+  display: block;
   width: 100%;
-  max-height: min(520px, 70vh);
-  overflow: hidden;
+  max-height: 78svh;
+  object-fit: contain;
 }
+
+.item video { aspect-ratio: auto 16 / 9; }
 
 .image {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform var(--transition-base);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
 }
 
-.item:hover .image {
-  transform: scale(1.05);
-}
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.58);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity var(--transition-base);
-}
-
-.overlay svg {
-  width: 42px;
-  height: 42px;
+.item:focus-within { outline: 2px solid var(--accent-color); outline-offset: 3px; }
+.image svg, .expand, .lightbox button {
+  display: grid;
+  place-items: center;
   color: white;
+  border: 1px solid #ffffff50;
+  background: #0009;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-.videoWrapper {
-  position: relative;
-  width: 100%;
-  max-height: min(520px, 70vh);
-  overflow: hidden;
-  background: var(--bg-tertiary);
+.image svg, .expand, .close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
 }
 
-.videoWrapper video,
-.videoWrapper iframe {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
+.image svg { padding: 12px; }
 .lightbox {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.95);
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-xl);
-}
-
-.lightbox img,
-.lightbox video {
-  max-width: 90%;
-  max-height: 90vh;
-  border-radius: var(--radius-lg);
-}
-
-.close {
-  position: absolute;
-  top: var(--spacing-xl);
-  right: var(--spacing-xl);
-  width: 48px;
-  height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-full);
+  margin: 0;
+  padding: 4.5rem 1rem;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: #050505f7;
   color: white;
-  backdrop-filter: blur(10px);
-  transition: background-color var(--transition-base);
-  border: none;
-  cursor: pointer;
+  border: 0;
 }
 
-.close svg {
-  width: 24px;
-  height: 24px;
-}
-
-.close:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.nav {
+.lightbox[open] { display: grid; place-items: center; }
+:global(body):has(.lightbox[open]) { overflow: hidden; }
+.lightbox video, .lightbox img { max-width: 100%; max-height: calc(100dvh - 9rem); }
+.lightbox video { width: 100%; }
+.lightbox button:hover, .expand:hover { background: #333; }
+.controls {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 48px;
-  height: 48px;
+  bottom: 1rem;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-full);
-  color: white;
-  backdrop-filter: blur(10px);
-  transition: background-color var(--transition-base);
-  border: none;
-  cursor: pointer;
+  gap: 1.5rem;
+  font-size: .8rem;
 }
 
-.nav svg {
-  width: 24px;
-  height: 24px;
-}
-
-.nav:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.nav.prev {
-  left: var(--spacing-xl);
-}
-
-.nav.next {
-  right: var(--spacing-xl);
+@media (max-width: 700px) {
+  .gallery { grid-template-columns: minmax(0, 1fr); }
 }

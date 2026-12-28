@@ -1,6 +1,6 @@
 export function getIntroExitTransition(reduceMotion: boolean) {
   return {
-    y: "-100%",
-    duration: reduceMotion ? 0.12 : 0.8,
+    duration: reduceMotion ? 0.12 : 0.5,
+    ease: [0.76, 0, 0.24, 1] as const,
   };
 }

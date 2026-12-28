@@ -1,119 +1,183 @@
 .hero {
   position: relative;
-  min-height: 100svh;
-  padding-top: 80px;
-  overflow: clip;
-  display: flex;
-  align-items: center;
-  background: var(--surface-contact);
+  isolation: isolate;
+  color: white;
+  background: #121214;
 }
 
-.mediaLayer {
+.media, .slide, .hero::after {
   position: absolute;
   inset: 0;
-  background: var(--surface-contact);
 }
 
-.slide {
-  position: absolute;
-  inset: -3%;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+.media {
+  z-index: -2;
+  overflow: hidden;
+  background: url("/football-hero.webp") 35% center / cover;
 }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.54) 46%, rgba(0, 0, 0, 0.22) 100%),
-    linear-gradient(0deg, rgba(0, 0, 0, 0.34), transparent 58%);
+.media img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero::after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(180deg, #050509bf, transparent 25%, transparent 43%, #0505078c 68%, #050507f5);
 }
 
 .container {
-  position: relative;
-  z-index: 1;
   max-width: 1280px;
-  width: 100%;
-  margin: 0 auto;
-  padding: clamp(2rem, 7vh, 4rem) var(--spacing-lg) clamp(2.6rem, 8vh, 5rem);
-}
-
-.brand {
-  font-size: clamp(2.1rem, 5vw, 4rem);
-  font-weight: 800;
-  line-height: 0.95;
-  color: #fff;
-  margin-bottom: var(--spacing-lg);
-}
-
-.title {
-  margin: 0;
-  max-width: 16ch;
-  color: #fff;
-  font-size: clamp(1.6rem, 3.5vw, 3rem);
-  font-weight: 700;
-  line-height: 1.08;
-}
-
-.description {
-  margin-top: var(--spacing-lg);
-  max-width: 48ch;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: clamp(1rem, 1.5vw, 1.18rem);
-  line-height: 1.6;
-}
-
-.cta {
-  margin-top: var(--spacing-2xl);
+  margin: auto;
+  padding: 80px var(--spacing-lg) 0;
+  min-height: 100svh;
   display: flex;
-  gap: var(--spacing-base);
-  flex-wrap: wrap;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
-.button {
-  border: 0;
-  border-radius: 999px;
-  padding: 0.9rem 1.4rem;
-  font-size: 0.95rem;
+.copy {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  padding-block: 3rem clamp(2rem, 5vh, 4rem);
+}
+
+.kicker, .primary, .caption, .controls, .timeline {
+  display: flex;
+  align-items: center;
+}
+
+.kicker {
+  gap: 1rem;
+  margin: 0 0 1rem;
+  font-size: clamp(.65rem, .9vw, .8rem);
+  letter-spacing: .18em;
+  text-transform: uppercase;
   font-weight: 600;
-  cursor: pointer;
-  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base), color var(--transition-base);
 }
 
-.buttonPrimary {
-  background: #fff;
-  color: #111;
+.kicker span {
+  width: 2.5rem;
+  height: 1px;
+  background: #ffffffab;
 }
 
-.buttonPrimary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px var(--shadow-color);
+.copy h1 {
+  margin: 0 0 0 -.055em;
+  font-size: clamp(4rem, 10vw, 9.5rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -.075em;
 }
 
-.buttonSecondary {
+.copy em {
+  margin-left: .07em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -.065em;
+  font-size: 1.08em;
+}
+
+.primary, .caption {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+.primary {
+  gap: 1.2rem;
+  background: white;
+  color: #121212;
+  padding: 0 1.5rem;
+  min-height: 54px;
+  margin-bottom: .5rem;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.primary svg, .caption svg { transition: transform .25s; }
+.primary:hover svg, .caption:hover svg { transform: translate(3px, -3px); }
+
+.rail {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(200px, 30%) 1fr;
+  gap: 1rem;
+  min-height: clamp(80px, 11svh, 110px);
+  border-top: 1px solid #ffffff45;
+}
+
+.caption {
+  gap: .75rem;
+  min-height: 44px;
+  min-width: 0;
+  justify-self: start;
+  max-width: 100%;
+}
+
+.caption span {
+  color: #ffffffbe;
+  font-variant-numeric: tabular-nums;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  border-right: 1px solid #ffffff60;
+  padding-right: .85rem;
+}
+
+.caption strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.caption svg { flex: none; }
+.controls { justify-self: end; }
+.rail button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border: 0;
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  color: #fff;
+  color: inherit;
+  cursor: pointer;
 }
 
-.buttonSecondary:hover {
-  transform: translateY(-2px);
+.controls button { border-radius: 50%; }
+.controls button:hover { background: #ffffff25; }
+.timeline { gap: .4rem; }
+.timeline button { flex: 1; position: relative; padding: 0; }
+.timeline button::before, .timeline span {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: #ffffff4d;
+}
+.timeline button:hover::before { background: #ffffff91; }
+.timeline span { background: white; }
+
+@media (max-width: 700px) {
+  .container { padding-inline: 1.25rem; }
+  .copy { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
+  .copy h1 { font-size: 15vw; }
+  .kicker { letter-spacing: .12em; gap: .6rem; margin-bottom: .7rem; }
+  .kicker span { width: 1.5rem; }
+  .primary { min-height: 48px; margin: 0; font-size: .86rem; }
+  .rail { grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+  .timeline { display: none; }
+  .caption { font-size: .86rem; gap: .5rem; }
+  .media { background-position: 22% center; }
+  .slide[data-football="true"] img { object-position: 22% center; }
 }
 
-@media (max-width: 768px) {
-  .container {
-    padding-top: clamp(1.4rem, 5vh, 2.2rem);
-    padding-bottom: clamp(2rem, 6vh, 3.2rem);
-  }
-
-  .cta {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .button {
-    width: 100%;
-    text-align: center;
-  }
+@media (max-height: 550px) {
+  .copy { padding-block: 1rem; gap: .75rem; }
+  .copy h1 { font-size: min(12vw, 17svh); }
+  .rail { min-height: 58px; }
 }

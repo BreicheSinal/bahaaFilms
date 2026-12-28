@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
+import { dropdown, press } from "@/components/motion";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -16,9 +18,19 @@ export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [atTop, setAtTop] = useState(true);
   const pendingSection = useRef<string | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const overlay = pathname === "/" && atTop && !mobileMenuOpen;
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const updateHeader = () => setAtTop(window.scrollY < 32);
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, [pathname]);
 
   useEffect(() => {
     if (pathname !== "/") {
@@ -128,7 +140,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className={styles.navbar}>
+    <header className={styles.navbar} data-overlay={overlay}>
       <div className={styles.container}>
         <a
           href="/"
@@ -139,7 +151,9 @@ export default function Navbar() {
           }}
         >
           <img
-            src={theme === "dark" ? "/bh-logo-white.png" : "/bh-logo.png"}
+            src="/bh-logo.png"
+            width="500"
+            height="500"
             alt="Bahaa Films"
             className={styles.logoImage}
           />
@@ -156,33 +170,39 @@ export default function Navbar() {
                   }`}
                 >
                   {item.label}
+                  {isItemActive(item) && (
+                    <motion.span className={styles.indicator} layoutId="nav-indicator"
+                      transition={{ duration: 0.25 }} />
+                  )}
                 </button>
               </li>
             ))}
           </ul>
 
           <div className={styles.actions}>
-            <button
+            <motion.button {...press}
               onClick={toggleTheme}
               className={styles.themeToggle}
               aria-label="Toggle theme"
             >
               {theme === "light" ? <Moon /> : <Sun />}
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button {...press}
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className={styles.mobileMenuButton}
               aria-label="Toggle menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X /> : <Menu />}
-            </button>
+            </motion.button>
           </div>
         </nav>
       </div>
 
+      <AnimatePresence>
       {mobileMenuOpen && (
-        <div className={styles.mobileMenu}>
+        <motion.div {...dropdown} className={styles.mobileMenu}>
           {NAV_ITEMS.map((item) => (
             <button
               key={item.id}
@@ -194,8 +214,9 @@ export default function Navbar() {
               {item.label}
             </button>
           ))}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </header>
   );
 }

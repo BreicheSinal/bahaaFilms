@@ -1,82 +1,32 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { useRouter } from "next/navigation";
-import { motion, type Variants } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { reveal } from "@/components/motion";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import ProjectCard from "@/components/projects/ProjectCard/ProjectCard";
 import { useGetProjectsQuery } from "@/store/projectsApi";
 import Loader from "@/components/ui/Loader/Loader";
+import layout from "@/styles/portfolio.module.css";
 import styles from "./Portfolio.module.css";
 
 export default function Portfolio() {
-  const router = useRouter();
-  const { data: allProjects = [], isLoading: loading } = useGetProjectsQuery();
-
-  const featuredProjects = useMemo(
-    () => allProjects.filter((project) => project.featured),
-    [allProjects]
-  );
-
-  const headerVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 15,
-      },
-    },
-  } satisfies Variants;
+  const { data = [], isLoading } = useGetProjectsQuery();
+  const featured = data.filter(project => project.featured);
+  const projects = featured.length ? featured : data.slice(0, 4);
 
   return (
     <section id="portfolio" className={styles.portfolio}>
-      <div className={styles.container}>
-        <motion.div
-          className={styles.header}
-          variants={headerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
-          <div className={styles.subtitle}>Featured Work</div>
-          <h2 className={styles.title}>Selected Projects</h2>
-          <p className={styles.description}>
-            A selection of my recent photography and videography projects,
-            highlighting storytelling, composition, and thoughtful editing
-            across different styles and subjects.
-          </p>
+      <div className={layout.container}>
+        <motion.div {...reveal} className={styles.header}>
+          <h2 className={layout.title}>Selected work</h2>
+          <Link href="/projects">All projects <ArrowUpRight size={19} /></Link>
         </motion.div>
-
-        {loading && featuredProjects.length === 0 ? (
-          <div className={styles.loading}>
-            <Loader />
-          </div>
-        ) : (
-          <div className={styles.grid}>
-            {featuredProjects.map((project, index) => (
-              <ProjectCard key={project.slug} project={project} index={index} />
-            ))}
+        {isLoading ? <Loader /> : (
+          <div className={layout.grid}>
+            {projects.map(project => <ProjectCard key={project.slug} project={project} />)}
           </div>
         )}
-
-        <motion.div
-          className={styles.viewAll}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.5 }}
-        >
-          <button
-            className={`${styles.button} button-glow`}
-            onClick={() => router.push("/projects")}
-          >
-            <span>View All Projects</span>
-            <ArrowRight />
-          </button>
-        </motion.div>
       </div>
     </section>
   );

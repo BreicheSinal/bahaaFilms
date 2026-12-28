@@ -1,7 +1,8 @@
 .loader {
-  display: inline-block;
-  border: 3px solid rgba(255, 255, 255, 0.25);
-  border-top-color: #ffffff;
+  display: block;
+  margin: 3rem auto;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--text-primary);
   border-radius: 50%;
   animation: loader-spin 0.8s linear infinite;
 }

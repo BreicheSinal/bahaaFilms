@@ -1,24 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
+import { press, reveal } from "@/components/motion";
+import { useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
-import { Project } from "@/data/projects";
+import { coverPreview } from '../coverPreview';
+import type { Project } from "@/data/projects";
 import styles from "./ProjectGallery.module.css";
 
 interface ProjectGalleryProps {
   media: Project["media"];
+  cover: string;
 }
 
-export default function ProjectGallery({ media }: ProjectGalleryProps) {
+export default function ProjectGallery({ media, cover }: ProjectGalleryProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const isIOS =
     typeof navigator !== "undefined" &&
     /iPad|iPhone|iPod/.test(navigator.userAgent);
-  const isMobile =
-    typeof navigator !== "undefined" &&
-    /iPad|iPhone|iPod|Android|Mobi/i.test(navigator.userAgent);
-  const showVideoControls = true;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const gallery = useRef<HTMLDivElement>(null);
 
   const getVideoType = (url?: string) => {
     if (!url) return undefined;
@@ -64,157 +65,80 @@ export default function ProjectGallery({ media }: ProjectGalleryProps) {
       ));
     }
 
-    
     if (!url) return null;
     return <source src={url} type={getSourceType(url)} />;
   };
 
-  const openLightbox = (index: number) => {
+  function openLightbox(index: number) {
+    gallery.current?.querySelectorAll("video").forEach(video => video.pause());
     setLightboxIndex(index);
-  };
+    dialog.current?.showModal();
+  }
 
-  const closeLightbox = () => {
-    setLightboxIndex(null);
-  };
+  function move(direction: number) {
+    setLightboxIndex(index => index === null ? null : (index + direction + media.length) % media.length);
+  }
 
-  const handleLightboxClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      closeLightbox();
-    }
-  };
-
-  const nextImage = () => {
-    if (lightboxIndex !== null) {
-      setLightboxIndex((lightboxIndex + 1) % media.length);
-    }
-  };
-
-  const prevImage = () => {
-    if (lightboxIndex !== null) {
-      setLightboxIndex((lightboxIndex - 1 + media.length) % media.length);
-    }
-  };
+  const active = lightboxIndex === null ? null : media[lightboxIndex];
 
   return (
     <>
-      <div className={styles.gallery}>
-        <div className={styles.grid}>
-          {media.map((item, index) => (
-            <motion.div
-              key={index}
-              className={`${styles.item} ${index === 0 ? styles.large : ""}`}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-            >
-              {item.type === "image" ? (
-                <div
-                  className={styles.imageWrapper}
-                  onClick={() => openLightbox(index)}
-                >
-                  <img
-                    src={item.url}
-                    alt={`Gallery item ${index + 1}`}
-                    className={styles.image}
-                  />
-                  <div className={styles.overlay}>
-                    <Maximize2 />
-                  </div>
-                </div>
-              ) : (
-                <div
-                  className={styles.videoWrapper}
-                  onClick={isMobile ? undefined : () => openLightbox(index)}
-                >
-                  <video
-                    poster={item.thumbnail}
-                    controls={showVideoControls}
-                    playsInline={!isIOS}
-                    preload="metadata"
-                  >
-                    {renderVideoSources(item.url, item.sources)}
-                  </video>
-                  {!isMobile && (
-                    <div className={styles.overlay}>
-                      <Maximize2 />
-                    </div>
-                  )}
-                </div>
-              )}
-            </motion.div>
-          ))}
-        </div>
-      </div>
-
-      <AnimatePresence>
-        {lightboxIndex !== null && (
-          <motion.div
-            className={styles.lightbox}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={handleLightboxClick}
-          >
-            <button className={styles.close} onClick={closeLightbox}>
-              <X />
-            </button>
-
-            {media.length > 1 && (
+      <div className={styles.gallery} ref={gallery}>
+        {media.map((item, index) => (
+          <motion.div {...reveal} className={styles.item} key={index}>
+            {item.type === "image" ? (
+              <motion.button {...press} className={styles.image} onClick={() => openLightbox(index)}
+                aria-label={`Enlarge image ${index + 1}`}>
+                <img src={item.url} loading={index ? "lazy" : "eager"} decoding="async"
+                  alt={`Gallery item ${index + 1}`} />
+                <Maximize2 />
+              </motion.button>
+            ) : (
               <>
-                <button
-                  className={`${styles.nav} ${styles.prev}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    prevImage();
-                  }}
-                >
-                  <ChevronLeft />
-                </button>
-                <button
-                  className={`${styles.nav} ${styles.next}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    nextImage();
-                  }}
-                >
-                  <ChevronRight />
-                </button>
+                <video controls playsInline poster={item.thumbnail || (index === 0 ? coverPreview(cover) || cover : undefined)}
+                  preload={item.thumbnail || index === 0 ? "none" : "metadata"}>
+                  {renderVideoSources(item.url, item.sources)}
+                </video>
+                <motion.button {...press} className={styles.expand} aria-label={`Enlarge video ${index + 1}`}
+                  onClick={() => openLightbox(index)}>
+                  <Maximize2 size={18} />
+                </motion.button>
               </>
             )}
+          </motion.div>
+        ))}
+      </div>
 
-            {media[lightboxIndex].type === "video" ? (
-              <motion.video
-                key={lightboxIndex}
-                poster={media[lightboxIndex].thumbnail}
-                autoPlay={!isIOS}
-                muted={!isIOS}
-                playsInline={!isIOS}
-                controls={showVideoControls}
-                preload="metadata"
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-              >
-                {renderVideoSources(
-                  media[lightboxIndex].url,
-                  media[lightboxIndex].sources
-                )}
+      <dialog ref={dialog} className={styles.lightbox} aria-label="Project gallery"
+        onClose={() => setLightboxIndex(null)}
+        onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
+        onKeyDown={e => {
+          if (e.target instanceof HTMLVideoElement) return;
+          if (e.key === "ArrowRight") move(1);
+          if (e.key === "ArrowLeft") move(-1);
+        }}>
+        <motion.button {...press} className={styles.close} aria-label="Close gallery" onClick={() => dialog.current?.close()}>
+          <X />
+        </motion.button>
+        {active && lightboxIndex !== null && (
+          <>
+            {active.type === "video" ? (
+              <motion.video initial={{ opacity: 0.7 }} animate={{ opacity: 1 }} key={lightboxIndex} poster={active.thumbnail} autoPlay={!isIOS} muted={!isIOS} controls playsInline>
+                {renderVideoSources(active.url, active.sources)}
               </motion.video>
             ) : (
-              <motion.img
-                key={lightboxIndex}
-                src={media[lightboxIndex].url}
-                alt={`Gallery item ${lightboxIndex + 1}`}
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-                onClick={(e) => e.stopPropagation()}
-              />
+              <motion.img key={lightboxIndex} initial={{ scale: 0.97 }} animate={{ scale: 1 }} src={active.url} alt={`Gallery item ${lightboxIndex + 1}`} />
             )}
-          </motion.div>
+            {media.length > 1 && (
+              <div className={styles.controls}>
+                <motion.button {...press} aria-label="Previous item" onClick={() => move(-1)}><ChevronLeft /></motion.button>
+                <span aria-live="polite">{lightboxIndex + 1} / {media.length}</span>
+                <motion.button {...press} aria-label="Next item" onClick={() => move(1)}><ChevronRight /></motion.button>
+              </div>
+            )}
+          </>
         )}
-      </AnimatePresence>
+      </dialog>
     </>
   );
 }

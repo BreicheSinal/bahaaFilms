@@ -55,6 +55,12 @@ export async function buildStorageUrl(
 
   if (!storage) return path;
 
+  // Public portfolio objects can be requested directly without a metadata round trip.
+  if (/^(projects|CoverImage|Logo)\//.test(path)) {
+    const url = buildFirebaseMediaUrl(path);
+    if (url) return url;
+  }
+
   try {
     const fileRef = ref(storage, path);
     return await getDownloadURL(fileRef);

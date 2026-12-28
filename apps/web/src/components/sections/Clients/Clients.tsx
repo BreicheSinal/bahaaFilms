@@ -1,74 +1,37 @@
 "use client";
 
-import { useMemo } from "react";
-import { motion, type Variants } from "framer-motion";
-import Loader from "@/components/ui/Loader/Loader";
-import { selectUniqueClients } from "@/components/sections/Clients/clientProjects";
+import { motion } from "framer-motion";
+import { reveal } from "@/components/motion";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { selectUniqueClients } from "./clientProjects";
 import { useGetProjectsQuery } from "@/store/projectsApi";
+import layout from "@/styles/portfolio.module.css";
 import styles from "./Clients.module.css";
 
-const headerVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", stiffness: 110, damping: 18 },
-  },
-} satisfies Variants;
-
 export default function Clients() {
-  const { data: projects = [], isLoading: loading } = useGetProjectsQuery();
-
-  const clients = useMemo(() => selectUniqueClients(projects), [projects]);
-
-  if (!loading && clients.length === 0) {
-    return null;
-  }
+  const { data = [], isLoading } = useGetProjectsQuery();
+  const clients = selectUniqueClients(data);
+  if (!isLoading && !clients.length) return null;
 
   return (
     <section id="clients" className={styles.clients} aria-labelledby="clients-title">
-      <div className={styles.container}>
-        <motion.header
-          className={styles.header}
-          variants={headerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
-        >
-          <p className={styles.eyebrow}>Clients</p>
-          <h2 id="clients-title" className={styles.title}>
-            Trusted by great people
-          </h2>
-        </motion.header>
-
-        {loading && clients.length === 0 ? (
-          <div className={styles.loading} aria-label="Loading clients">
-            <Loader />
+      <div className={layout.container}>
+        <div className={styles.row}>
+          <h2 id="clients-title" className={layout.label}>Clients</h2>
+          <div className={styles.track} aria-busy={isLoading}>
+            {clients.map((project, index) => (
+              <Link key={project.id} href={`/projects/${project.slug}`} className={styles.client}
+                aria-label={`View ${project.title}`}>
+                <motion.img {...reveal}
+                  transition={{ ...reveal.transition, delay: Math.min(index, 4) * 0.045 }}
+                  whileHover={{ scale: 1.06 }}
+                  src={project.logo} alt={project.title} loading="lazy" decoding="async" />
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </Link>
+            ))}
           </div>
-        ) : (
-          <div className={styles.rail} aria-label="Client logos">
-            <div className={styles.track}>
-              {clients.map((project, index) => (
-                <motion.div
-                  key={project.id}
-                  className={styles.client}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.35, delay: Math.min(index * 0.06, 0.3) }}
-                >
-                  <img
-                    src={project.logo!}
-                    alt={`${project.title} logo`}
-                    className={styles.logo}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </section>
   );

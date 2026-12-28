@@ -14,7 +14,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "Bahaa Films",
   description:
-    "A modern portfolio showcasing creative digital projects and design work.",
+    "Commercial films, portraits and wedding stories by Bahaa Films.",
   icons: {
     icon: "/bh-logo.png",
   },
@@ -27,7 +27,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={plusJakartaSans.variable}>
+      <head>
+        <link rel="preconnect" href="https://firestore.googleapis.com" />
+      </head>
+      <body id="top" className={plusJakartaSans.variable}>
         <Providers>
           <Navbar />
           <main>{children}</main>

@@ -31,6 +31,15 @@
   }
 }
 
+#contact { scroll-margin-top: 72px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 html {
   font-size: var(--font-size);
 }

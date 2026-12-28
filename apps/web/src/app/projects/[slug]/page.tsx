@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { motion } from "framer-motion";
+import { reveal } from "@/components/motion";
+import layout from '@/styles/portfolio.module.css';
 import { useParams, useRouter } from 'next/navigation';
-import { motion, type Variants } from 'framer-motion';
+import CoverImage from '@/components/projects/CoverImage';
 import { ArrowLeft, Calendar, ExternalLink, Facebook, Instagram } from 'lucide-react';
 import ProjectGallery from '@/components/projects/ProjectGallery/ProjectGallery';
 import ProjectCard from '@/components/projects/ProjectCard/ProjectCard';
@@ -31,7 +33,7 @@ export default function ProjectPage() {
   if (loading) {
     return (
       <div className={styles.project}>
-        <div className={styles.container}>
+        <div className={layout.container}>
           <div className={styles.loading}>
             <Loader />
           </div>
@@ -43,9 +45,9 @@ export default function ProjectPage() {
   if (!project) {
     return (
       <div className={styles.project}>
-        <div className={styles.container}>
+        <div className={layout.container}>
           <div className={styles.header}>
-            <h1 className={styles.title}>Project not found</h1>
+            <motion.h1 {...reveal} className={layout.title}>Project not found</motion.h1>
             <p className={styles.description}>
               The project you are looking for does not exist. Please return to the projects list.
             </p>
@@ -72,95 +74,52 @@ export default function ProjectPage() {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC',
     });
   };
 
-  // Get related projects (same tags, exclude current)
-  const headerVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 15,
-      },
-    },
-  } satisfies Variants;
-
-  const imageVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 15,
-        delay: 0.2,
-      },
-    },
-  } satisfies Variants;
-
-  const contentVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: 'spring',
-        stiffness: 100,
-        damping: 15,
-        delay: 0.3,
-      },
-    },
-  } satisfies Variants;
-
   return (
     <div className={styles.project}>
-      <div className={styles.container}>
-        <motion.a
+      <div className={layout.container}>
+        <a
           href="/projects"
           onClick={(e) => {
             e.preventDefault();
             router.push('/projects');
           }}
           className={styles.back}
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3 }}
         >
           <ArrowLeft />
           <span>Back to Projects</span>
-        </motion.a>
+        </a>
 
-        <motion.div
-          className={styles.header}
-          variants={headerVariants}
-          initial="hidden"
-          animate="visible"
-        >
+        <div className={styles.header}>
           <div className={styles.meta}>
-            <div className={styles.tags}>
+            {!!project.tags.length && <div className={styles.tags}>
               {project.tags.map((tag) => (
                 <span key={tag} className={styles.tag}>
                   {tag}
                 </span>
               ))}
-            </div>
+            </div>}
             <div className={styles.date}>
               <Calendar />
               <span>{formatDate(project.date)}</span>
             </div>
           </div>
 
-          <h1 className={styles.title}>{project.title}</h1>
+          <motion.h1 {...reveal} className={layout.title}>{project.title}</motion.h1>
           <p className={styles.description}>{project.shortDescription}</p>
 
-          <ProjectGallery media={project.media} />
+          {project.media.length ? (
+            <ProjectGallery key={project.slug} media={project.media} cover={project.coverImage} />
+          ) : (
+            <div className={styles.cover}>
+              <CoverImage priority src={project.coverImage} alt={project.title} sizes="100vw" />
+            </div>
+          )}
 
-          {project.links && (
+          {project.links && Object.values(project.links).some(Boolean) && (
             <div className={styles.links}>
               {project.links.facebook && (
                 <a
@@ -178,7 +137,7 @@ export default function ProjectPage() {
                   href={project.links.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${styles.link} ${styles.secondary}`}
+                  className={styles.link}
                 >
                   <Instagram />
                   <span>View Instagram</span>
@@ -189,7 +148,7 @@ export default function ProjectPage() {
                   href={project.links.behance}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${styles.link} ${styles.secondary}`}
+                  className={styles.link}
                 >
                   <ExternalLink />
                   <span>View on Behance</span>
@@ -197,29 +156,23 @@ export default function ProjectPage() {
               )}
             </div>
           )}
-        </motion.div>
+        </div>
 
-        <motion.div
-          className={styles.content}
-          variants={contentVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          <div className={styles.section}>
-            <h2 className={styles.sectionTitle}>About the Project</h2>
+        {project.fullDescription && project.fullDescription !== project.shortDescription && (
+          <motion.section {...reveal} className={styles.about}>
+            <h2>About the project</h2>
             <p>{project.fullDescription}</p>
-          </div>
-        </motion.div>
+          </motion.section>
+        )}
 
         {relatedProjects.length > 0 && (
           <div className={styles.relatedProjects}>
-            <h2 className={styles.relatedTitle}>Related Projects</h2>
-            <div className={styles.grid}>
-              {relatedProjects.map((relatedProject, index) => (
+            <motion.h2 {...reveal} className={styles.relatedTitle}>Related Projects</motion.h2>
+            <div className={layout.grid}>
+              {relatedProjects.map((relatedProject) => (
                 <ProjectCard
                   key={relatedProject.slug}
                   project={relatedProject}
-                  index={index}
                 />
               ))}
             </div>
